@@ -129,7 +129,7 @@ STORAGES = {
         "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
     },
 }
-
+CSRF_TRUSTED_ORIGINS = ['https://my-voting-system-twol.onrender.com']
 EMAIL_ADDRESS = ''
 EMAIL_PASSWORD = ''
 TRANSACTIONS_PER_BLOCK = 1
