@@ -24,13 +24,23 @@ def home(request):
 # --------------- Authentication -------------------
 @csrf_exempt
 def authentication(request):
+    aadhar_no = (
+        request.POST.get('aadhar_no')
+        or request.GET.get('aadhar_no')
+        or ''
+    ).strip()
 
-    aadhar_no = request.GET.get('aadhar_no')
+    if not aadhar_no and request.body:
+        try:
+            payload = json.loads(request.body.decode('utf-8'))
+            aadhar_no = str(payload.get('aadhar_no') or '').strip()
+        except Exception:
+            aadhar_no = ''
 
     details = {'success': False}
-    
+
     try:
-        voter = Voters.objects.get(uuid = aadhar_no)
+        voter = Voters.objects.get(uuid=aadhar_no)
         request.session['uuid'] = aadhar_no
         render_html = loader.render_to_string('candidate_details.html', {'details': voter})
         if voter.vote_done:
@@ -43,9 +53,13 @@ def authentication(request):
                 'html': render_html,
                 'details': model_to_dict(voter)
             }
-    except:
+    except Voters.DoesNotExist:
         details = {
             'error': 'Invalid Aadhar, Please Enter Correct Aadhar Number!'
+        }
+    except Exception as e:
+        details = {
+            'error': f'Authentication error: {e}'
         }
 
     return JsonResponse(details)
