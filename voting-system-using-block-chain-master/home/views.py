@@ -5,7 +5,7 @@ from django.forms.models import model_to_dict
 from django.contrib import messages
 from django.conf import settings
 from django.utils import timezone
-
+from django.views.decorators.csrf import csrf_exempt
 from .models import Voters, PoliticalParty, Vote, VoteBackup, Block, MiningInfo
 from .methods_module import send_email_otp, generate_keys, verify_vote, send_email_private_key, vote_count
 
@@ -22,6 +22,7 @@ def home(request):
     return render(request, 'home.html')
 
 # --------------- Authentication -------------------
+@csrf_exempt
 def authentication(request):
 
     aadhar_no = request.GET.get('aadhar_no')
